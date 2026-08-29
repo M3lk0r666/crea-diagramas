@@ -1,0 +1,9 @@
+# Cron del usuario 'deploy' — editar con: crontab -e
+# Ruta del portal en producción: /var/www/html/crea-diagramas
+
+# Programador de Laravel (opcional: hoy el editor no define tareas programadas,
+# pero dejarlo listo no estorba y sirve si se agregan a futuro).
+# * * * * * cd /var/www/html/crea-diagramas && php artisan schedule:run >> /dev/null 2>&1
+
+# Respaldo diario de BD + storage a las 02:30 (conserva 14 días)
+30 2 * * * BACKUP_DIR=/var/backups/crea-diagramas RETENTION_DAYS=14 /var/www/html/crea-diagramas/deploy/backup.sh >> /var/log/crea-diagramas-backup.log 2>&1

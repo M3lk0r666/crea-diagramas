@@ -1,0 +1,21 @@
+<!--
+  REFERENCIA (no es un asset de producción). Stencil mxGraph/draw.io del switch
+  "J9772A 2530 48G PoEplus". Se conserva SOLO como base conceptual para la
+  categoría "Shapes". Lo importante NO es replicar este dibujo (queremos genérico,
+  sin marcas) sino el MODELO:
+    - <shape aspect="variable">  -> geometría de proporción fija, escalable.
+    - <connections />  (VACÍO)   -> los "48 puertos" son DECORATIVOS; las conexiones
+                                    se agregan bajo demanda (flotantes) o a <constraint>
+                                    fijos si se definieran. El dibujo != puntos de conexión.
+    - <foreground>               -> solo instrucciones de dibujo (rect/path/colores).
+  Ver docs/PLAN-SHAPES-MODULAR.md, sección "Modelo de puertos corregido".
+-->
+<shape aspect="variable" h="62.875" name="J9772A 2530 48G PoEplus Switch" strokewidth="inherit" w="634.545">
+  <connections />
+  <foreground>
+    <!-- (Se omiten los ~600 nodos de path del dibujo original por brevedad; lo relevante
+         está en el encabezado de este archivo y en el PLAN. El foreground contenía:
+         cuerpo (rect 634x62), consola, dos rejillas, 4 paneles de puertos claros,
+         48 huecos de puerto en 2 filas + LEDs + panel SFP de 4 + etiqueta.) -->
+  </foreground>
+</shape>

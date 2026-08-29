@@ -1,0 +1,6 @@
+# Solo los íconos del catálogo (.svg) viajan con el repo (assets de arranque).
+# Las subidas de usuario en subcarpetas (personalizados/, shape-assets/, shapes/)
+# quedan ignoradas por la regla '*'.
+*
+!.gitignore
+!*.svg

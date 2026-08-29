@@ -1,0 +1,5 @@
+*
+!.gitignore
+# Íconos del catálogo (assets de arranque): se destapa la carpeta media/;
+# qué archivos viajan lo decide storage/app/public/media/.gitignore.
+!media/
