@@ -2,10 +2,23 @@
 
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\DiagramAssemblerController;
+use App\Http\Controllers\Admin\MailSettingController;
+use App\Http\Controllers\Admin\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('admin.dashboard');
+    $stats = [
+        'clients'  => \App\Models\Client::count(),
+        'diagrams' => \App\Models\DiagramProject::count(),
+    ];
+    $latest = \App\Models\DiagramProject::with('client')->latest()->take(6)->get();
+
+    // Diagramas que OTROS han compartido con el usuario actual (pivote diagram_project_user)
+    $shared = \App\Models\DiagramProject::with('client')
+        ->whereHas('sharedUsers', fn ($q) => $q->where('users.id', auth()->id()))
+        ->latest()->take(6)->get();
+
+    return view('admin.dashboard', compact('stats', 'latest', 'shared'));
 })->name('dashboard');
 
 /*
@@ -30,6 +43,15 @@ Route::get('/users', function () {
 Route::get('/roles', function () {
     return view('admin.roles.index');
 })->middleware('can:roles.gestionar')->name('roles.index');
+
+// Configuración de correo (SMTP) + envío de prueba. Solo admin (roles.gestionar);
+// el super-admin pasa por Gate::before.
+Route::middleware('can:roles.gestionar')->group(function () {
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings/company', [SettingsController::class, 'updateCompany'])->name('settings.company');
+    Route::put('/settings/mail', [MailSettingController::class, 'update'])->name('settings.mail.update');
+    Route::post('/settings/mail/test', [MailSettingController::class, 'test'])->name('settings.mail.test');
+});
 
 /*
 |--------------------------------------------------------------------------

@@ -131,6 +131,37 @@
                         @error('description') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
+                    {{-- Datos para el cajetín (encabezado al exportar el diagrama) --}}
+                    <div class="border-t border-gray-100 pt-4">
+                        <p class="text-xs font-semibold text-gray-400 uppercase mb-3">Datos para el cajetín (al exportar)</p>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="contact" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Contacto</label>
+                                <input type="text" id="contact" wire:model="contact" maxlength="120" placeholder="Nombre del contacto"
+                                    class="w-full border-gray-300 rounded-lg text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('contact') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Teléfono</label>
+                                <input type="text" id="phone" wire:model="phone" maxlength="60" placeholder="Ej: 55 1234 5678"
+                                    class="w-full border-gray-300 rounded-lg text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('phone') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="email" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Correo</label>
+                                <input type="email" id="email" wire:model="email" maxlength="120" placeholder="contacto@cliente.com"
+                                    class="w-full border-gray-300 rounded-lg text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="address" class="block text-xs font-semibold text-gray-500 uppercase mb-1">Dirección</label>
+                                <input type="text" id="address" wire:model="address" maxlength="255" placeholder="Ubicación / dirección"
+                                    class="w-full border-gray-300 rounded-lg text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('address') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Logo del cliente</label>
                         <div class="flex items-center gap-3">

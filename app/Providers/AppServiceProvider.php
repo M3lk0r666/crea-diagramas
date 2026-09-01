@@ -31,5 +31,14 @@ class AppServiceProvider extends ServiceProvider
 
             return null; // deja seguir la evaluación normal para el resto de roles.
         });
+
+        // Aplica en runtime la configuración de correo guardada en BD (si la hay).
+        \App\Support\MailConfig::apply();
+
+        // W4.2 — correo de bienvenida al registrarse (respeta el toggle notify_register).
+        \Illuminate\Support\Facades\Event::listen(
+            \Illuminate\Auth\Events\Registered::class,
+            fn ($event) => \App\Support\Notifier::welcome($event->user),
+        );
     }
 }

@@ -65,6 +65,9 @@ class DiagramShare extends Component
             $this->newUserId => ['permission' => $this->newPermission],
         ]);
 
+        // W4.3 — aviso por correo al usuario compartido (respeta el toggle notify_share).
+        \App\Support\Notifier::diagramShared($project, (int) $this->newUserId, $this->newPermission);
+
         $this->newUserId = null;
         $this->newPermission = 'view';
         session()->flash('share-status', 'Acceso agregado.');

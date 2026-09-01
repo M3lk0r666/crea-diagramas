@@ -26,6 +26,12 @@ class ClientsManager extends Component
     public string $name = '';
     public ?string $description = '';
 
+    // Datos para el cajetín (encabezado al exportar)
+    public ?string $contact = '';
+    public ?string $phone = '';
+    public ?string $email = '';
+    public ?string $address = '';
+
     // Logo
     public $logo = null;           // archivo temporal recién subido
     public ?string $logoPath = null; // ruta ya guardada (al editar)
@@ -50,6 +56,10 @@ class ClientsManager extends Component
         return [
             'name' => ['required', 'string', 'max:120', Rule::unique('clients', 'name')->ignore($this->clientId)],
             'description' => ['nullable', 'string', 'max:255'],
+            'contact' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:60'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'address' => ['nullable', 'string', 'max:255'],
             'logo' => ['nullable', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ];
     }
@@ -64,6 +74,7 @@ class ClientsManager extends Component
             'name.max' => 'El nombre no puede superar los 120 caracteres.',
             'name.unique' => 'Ya existe un cliente con ese nombre.',
             'description.max' => 'La descripción no puede superar los 255 caracteres.',
+            'email.email' => 'El correo del cliente no es válido.',
             'logo.mimes' => 'El logo debe ser una imagen PNG, JPG o WEBP.',
             'logo.max' => 'El logo no puede superar los 2 MB.',
         ];
@@ -72,7 +83,7 @@ class ClientsManager extends Component
     public function create(): void
     {
         abort_unless(Auth::user()->can('clientes.crear'), 403);
-        $this->reset(['clientId', 'name', 'description', 'logo', 'logoPath', 'removeLogo']);
+        $this->reset(['clientId', 'name', 'description', 'contact', 'phone', 'email', 'address', 'logo', 'logoPath', 'removeLogo']);
         $this->editing = false;
         $this->resetValidation();
         $this->showForm = true;
@@ -85,6 +96,10 @@ class ClientsManager extends Component
         $this->clientId = $client->id;
         $this->name = $client->name;
         $this->description = $client->description;
+        $this->contact = $client->contact;
+        $this->phone = $client->phone;
+        $this->email = $client->email;
+        $this->address = $client->address;
         $this->logoPath = $client->logo_path;
         $this->logo = null;
         $this->removeLogo = false;
@@ -117,7 +132,15 @@ class ClientsManager extends Component
             $path = $this->logo->store('clients', 'public');
         }
 
-        $payload = ['name' => $this->name, 'description' => $this->description, 'logo_path' => $path];
+        $payload = [
+            'name' => $this->name,
+            'description' => $this->description,
+            'contact' => $this->contact,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'address' => $this->address,
+            'logo_path' => $path,
+        ];
 
         if ($this->editing && $this->clientId) {
             Client::findOrFail($this->clientId)->update($payload);
@@ -128,7 +151,7 @@ class ClientsManager extends Component
         }
 
         $this->showForm = false;
-        $this->reset(['clientId', 'name', 'description', 'editing', 'logo', 'logoPath', 'removeLogo']);
+        $this->reset(['clientId', 'name', 'description', 'contact', 'phone', 'email', 'address', 'editing', 'logo', 'logoPath', 'removeLogo']);
     }
 
     public function confirmDelete(int $id): void

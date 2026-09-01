@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Route;
 });
  */
 
-/* se redirije a la vista y ruta admin*/
-Route::redirect('/', '/admin');
+/* Página de bienvenida (pública). Si ya hay sesión, va directo al portal. */
+Route::get('/', function () {
+    return auth()->check() ? redirect('/admin') : view('welcome');
+})->name('welcome');
 
 Route::middleware([
     'auth:sanctum',

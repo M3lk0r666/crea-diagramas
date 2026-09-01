@@ -1129,3 +1129,171 @@ con quiebres manuales y ortogonales** → deben verse con la misma forma que en 
 el roadmap del visor 3D **V1→V4**. **Para validar (usuario):** `npm run build` + **Ver en 3D**:
 los cables con quiebres/ortogonales se ven como en 2D, y al **arrastrar un aro** de una línea
 con quiebres ahora se mueve sólo el extremo (mantiene la forma). Ver `docs/PLAN-3D-VISOR.md`.
+
+## Onboarding/UI post-piloto — decisiones + W1 Welcome (implementado)
+
+> Tras el despliegue, bloque visual pedido por el usuario. Decisiones: **registro abierto**,
+> **correo (SMTP + bienvenida/reset/compartir) DESPUÉS** (otro bloque), **animación inline
+> SVG/CSS**, **estilo profesional NETJER** + idea: login/register con vista dividida y **frase
+> motivadora rotativa** (≈20, una por visita) en el panel izquierdo. Fases: W1 Welcome →
+> W2 Login/Register → W3 Dashboard. (Pendientes de otro bloque: W4 correo, W5 campos de
+> cliente para el cajetín.)
+
+**W1 — Welcome pública (implementado):**
+- `routes/web.php`: `/` → `view('welcome')` para invitados; autenticados → `/admin` (antes
+  redirigía directo). Named route `welcome`.
+- `resources/views/welcome.blade.php`: landing profesional (gradiente azul/indigo NETJER),
+  barra con Entrar/Registrarse, hero con CTA + animación, y 3 cards (Objetivo / Editor 2D /
+  Visor 3D) con acentos indigo/azul/teal. Botón Registrarse condicionado a `Route::has('register')`.
+- `resources/views/components/diagram-animation.blade.php` (nuevo, reutilizable): animación
+  inline SVG+CSS: nodos aparecen (pop), cables se dibujan y luego fluyen guiones; respeta
+  `prefers-reduced-motion`. Se reutilizará en el Dashboard (W3).
+
+**Requiere `npm run build`** (clases Tailwind nuevas) + recargar. La animación funciona sin build.
+**Para validar (usuario):** abrir `/` sin sesión → Welcome; con sesión → va a `/admin`.
+Siguiente: **W2** (login/register).
+
+## W2 — Rediseño Login + Register (split + frases rotativas) (implementado)
+
+- **`config/phrases.php` (nuevo):** 20 frases motivadoras (10 filósofos clásicos + 10
+  redes/trabajo/equipo) con autor. Se elige **una al azar por visita** con `Arr::random`.
+- **`resources/views/components/auth-split.blade.php` (nuevo):** layout de acceso en vista
+  dividida. Panel izquierdo (oculto en móvil, gradiente NETJER): (a) logo + "NETJER Networks"
+  arriba; (b) "Editor de Diagramas" + tagline; (c) frase + autor; (d) © año NETJER. Panel
+  derecho: heading/sub + `{{ $slot }}` (form) + enlace alterno. Marca compacta en móvil.
+  Props: heading, sub, altText, altLabel, altHref.
+- **`auth/login.blade.php` y `auth/register.blade.php`:** reescritos con `<x-auth-split>` e
+  inputs Tailwind (correo, contraseña, recordarme, ¿olvidaste?; registro: nombre/correo/
+  contraseña/confirmar/terms). Textos en español, botón azul NETJER. Registro **abierto**.
+
+Nota: `forgot-password`/`reset-password`/etc. siguen con el estilo Jetstream anterior (no
+funcionales sin correo, que es W4). **Requiere `npm run build`** + recargar.
+**Para validar:** abrir `/login` y `/register` → vista dividida, frase distinta al recargar.
+Siguiente: **W3** (dashboard con datos + animación).
+
+## W2 (extensión) — resto de vistas de acceso al nuevo diseño (implementado)
+
+Adaptadas a `<x-auth-split>` (mismo split + frase): `forgot-password`, `reset-password`,
+`confirm-password`, `verify-email`, `two-factor-challenge`. Todas en español, inputs y botón
+azul NETJER. `auth-split` ahora incluye `[x-cloak]{display:none}` (lo usa el 2FA con Alpine).
+Ya no queda ninguna pantalla de acceso con el estilo Jetstream anterior. `npm run build` + recargar.
+
+## Animación 2D→3D (faux-3D) en el componente reutilizable (implementado)
+
+`resources/views/components/diagram-animation.blade.php` ahora tiene 2 fases: (1) construye
+el diagrama 2D (pop de nodos + trazo de cables + flujo); (2) cross-fade (~5s) a una
+representación **isométrica faux-3D** (cajas con top/derecha/izquierda sombreadas sobre un
+piso-diamante + enlaces con flujo) que queda **flotando**. Todo SVG+CSS (offline, sin WebGL);
+`prefers-reduced-motion` → muestra la iso estática. Se reusa en Welcome (W1) y Dashboard (W3).
+Es inline (no Tailwind) → se ve con solo recargar.
+
+## Animación: badges de fase + bucle (implementado)
+
+`diagram-animation.blade.php`: badges "Editor 2D" / "Vista 3D" que cambian con la fase; el
+ciclo **se reinicia en bucle** (~11s) vía script que quita/pone la clase `.da-run` (que
+gatea todas las animaciones; presente por defecto para funcionar sin JS en la 1ª pasada).
+Respeta `prefers-reduced-motion` (iso estática, sin bucle). Inline → sin build.
+
+## W3 — Dashboard con datos (implementado)
+
+- **`routes/admin.php`:** la ruta `admin.dashboard` ahora pasa datos: `$stats` (Client::count,
+  DiagramProject::count) y `$latest` (6 últimos diagramas con `client`).
+- **`resources/views/admin/dashboard.blade.php`:** reemplazado el placeholder por: hero
+  (saludo + accesos rápidos "Ir a Diagramas" / "Clientes") con la **animación** al lado;
+  tarjetas de métrica (Clientes / Diagramas, enlazadas); y lista de **últimos diagramas**
+  (cliente + "actualizado hace…" + botones **Editar 2D** / **Ver 3D**), con estado vacío.
+- Rutas usadas: `admin.assembler.index`, `admin.clients.index`, `admin.assembler.vectorial`,
+  `admin.assembler.iso`.
+
+**Con esto el bloque visual (W1–W3) queda completo.** Pendientes de otro bloque: **W4**
+(Administración → correo SMTP + bienvenida/reset/compartir) y **W5** (campos de cliente para
+el cajetín). **Requiere `npm run build`** (clases Tailwind) + recargar.
+
+## W3 (ajuste) — frase motivadora en el hero del dashboard (implementado)
+
+`admin/dashboard.blade.php`: la card de saludo muestra al centro una frase de
+`config/phrases.motivational` (aleatoria al entrar) y **rota cada 2 min** (script con fade).
+Reusa el mismo catálogo que login/register. Requiere `npm run build`.
+
+## W4.1 — Configuración de correo (SMTP) + prueba + reset funcional (implementado)
+
+- **Migración `mail_settings`** (fila única): enabled, host, port, encryption, username,
+  password (text, cifrada), from_address, from_name, notify_register, notify_share.
+- **`app/Models/MailSetting.php`:** casts (password `encrypted`, booleans, port int); `current()`
+  (firstOrCreate).
+- **`app/Support/MailConfig.php`:** `apply()` inyecta en runtime `config(['mail...'])` desde BD
+  si `enabled`; try/catch + `Schema::hasTable` para no romper antes de migrar. Llamado en
+  **`AppServiceProvider::boot()`**.
+- **`Admin\MailSettingController`** (edit/update/test) + rutas `admin.settings.mail.*`
+  (middleware `can:roles.gestionar`; super-admin pasa por Gate::before). `update` conserva la
+  contraseña si el campo va vacío; `test` envía `Mail::raw`.
+- **Vista `admin/settings/mail.blade.php`:** form estilo referencia (servidor/puerto/cifrado/
+  usuario/contraseña de app/remitente + toggles bienvenida y compartir) + "Enviar prueba".
+- **Sidebar:** enlace "Configuración de correo" bajo Administración (si `roles.gestionar`).
+- **Reset de contraseña:** ya funciona en cuanto se guarde el SMTP (Fortify usa el mailer que
+  `MailConfig::apply()` deja configurado). La pantalla de olvido/restablecer ya es del nuevo diseño (W2).
+
+**Para validar (usuario):** `php artisan migrate` + `npm run build` → Administración →
+**Configuración de correo**: llena SMTP (Office 365: smtp.office365.com:587 TLS, cuenta +
+contraseña de aplicación), **Guardar**, **Probar**. Luego prueba "¿Olvidaste tu contraseña?".
+Siguiente: **W4.2** (bienvenida) y **W4.3** (aviso al compartir).
+
+## W4.2 + W4.3 + correos ejecutivos (implementado)
+
+- **Plantilla ejecutiva** `resources/views/components/mail-shell.blade.php`: HTML con estilos
+  inline (compatible con clientes de correo), encabezado con marca (azul #1e3a8a "Editor de
+  Diagramas · NETJER Networks"), cuerpo, **botón CTA** azul + liga en texto, y pie con año y
+  "mensaje automático". Props: heading, url, urlLabel, preheader.
+- **Mailables** (`app/Mail/`): `WelcomeMail` (name, loginUrl), `DiagramSharedMail` (sharedBy,
+  diagramName, permission, openUrl), `ResetPasswordMail` (url). Vistas en `resources/views/emails/`
+  (welcome, diagram-shared, reset-password) — explican de qué trata, el motivo y la liga.
+- **`app/Support/Notifier.php`:** `welcome($user)` y `diagramShared($project,$userId,$permission)`;
+  respetan `enabled` + `notify_register`/`notify_share`; todo en try/catch (un fallo de correo
+  NO rompe registro ni compartir).
+- **Enganches:** `AppServiceProvider::boot` escucha `Registered` → `Notifier::welcome` (W4.2);
+  `Livewire/Admin/DiagramShare::add()` → `Notifier::diagramShared` tras compartir (W4.3);
+  `User::sendPasswordResetNotification` ahora usa `ResetPasswordMail` (reset ejecutivo).
+
+**Con esto W4 (correo) queda completo.** Sin migraciones nuevas ni build (correos = HTML inline).
+En el servidor basta el `./deploy.sh` (pull + caches). **Para validar (usuario):** registrar un
+usuario nuevo (llega bienvenida), compartir un diagrama (llega aviso), y "¿olvidaste tu
+contraseña?" (llega el correo ejecutivo). Los toggles de Administración → Correo controlan
+bienvenida/compartir. Pendiente opcional: **W5** (campos de cliente para el cajetín).
+
+## W5 — Datos del cliente para el cajetín (implementado)
+
+- **W5.1 — campos:** migración `add_cajetin_fields_to_clients` (contact, phone, email, address)
+  + `Client::$fillable` + `ClientsManager` (props/rules/messages/edit/save/reset) + inputs en
+  `clients-manager.blade.php` (sección "Datos para el cajetín (al exportar)": Contacto,
+  Teléfono, Correo, Dirección; correo validado).
+- **W5.2 — uso en el cajetín:** `vectorial.blade.php` expone `CLIENT_CONTACT/PHONE/EMAIL/ADDRESS`
+  y arma `CLIENT_LINE` (los que existan, separados por " · "). Los dibujos del cajetín
+  (`drawTitleBlockCanvas` para imagen y `drawTitleBlockPdf` para PDF) usan `CLIENT_LINE` como
+  **contenido de la banda de subtítulo cuando el usuario no puso subtítulo propio**
+  (prioridad: subtítulo manual → CLIENT_LINE → nombre del cliente). Sin cambiar la geometría
+  del cajetín (bajo riesgo). `node --check` OK del JS del editor.
+
+**Requiere `php artisan migrate` + `npm run build`.** **Para validar:** en Clientes edita/crea
+un cliente y llena Contacto/Teléfono/Correo/Dirección; abre un diagrama de ese cliente, deja el
+subtítulo del cajetín vacío y exporta (imagen/PDF): debe verse la línea con los datos del cliente.
+Nota: la ubicación es la banda de subtítulo (elección segura); si prefieres una celda dedicada
+o filas extra en la tabla del cajetín, se puede ajustar. Con esto W1–W5 del bloque post-piloto
+quedan completos.
+
+## Ajustes UI post-piloto (implementado)
+
+1. **Configuración con pestañas (Empresa + Correo).** El sidebar ahora tiene **Administración
+   → Configuración** (antes "Configuración de correo"). Nueva página `admin.settings.index`
+   (`SettingsController`) con sub-navegación **Empresa** (nombre + logo → tabla `company_settings`
+   + `CompanySetting`) y **Correo (SMTP)** (reusa el form de correo). Rutas: `settings.index`,
+   `settings.company` (PUT), + `settings.mail.update/test` existentes; se quitó `settings.mail.edit`.
+   (Alpine para las pestañas; `x-cloak` ya está en app.css.)
+2. **Barra superior transparente/encimada:** `navigation.blade.php` pasa de `bg-neutral-primary-soft`
+   (token que quedaba transparente) a **`bg-white border-slate-200 shadow-sm`**; ya no se transparenta
+   sobre el sidebar. También el título dice **"Editor de Diagramas"** (antes "Ensamblador de Diagramas").
+3. **Sidebar reorganizado:** **Gestión → Clientes** y **Diagramas de red → Diagramas** (antes ambos
+   bajo "Diagramas de red").
+
+**Requiere `php artisan migrate`** (company_settings + los campos de cliente de W5) **+ `npm run build`**.
+Nota: el nombre/logo de empresa se guardan; aún no se inyectan en cajetín/correos (queda como
+mejora futura si se desea).

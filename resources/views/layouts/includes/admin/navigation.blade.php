@@ -1,4 +1,4 @@
- <nav class="fixed top-0 z-50 w-full bg-neutral-primary-soft border-b border-default">
+ <nav class="fixed top-0 z-50 w-full bg-white border-b border-slate-200 shadow-sm">
      <div class="px-3 py-3 lg:px-5 lg:pl-3">
          <div class="flex items-center justify-between">
              <div class="flex items-center justify-start rtl:justify-end">
@@ -14,7 +14,7 @@
                  </button>
                  <a href="{{ route('admin.dashboard') }}" class="flex items-center ms-2 md:me-24">
                      <i class="ri-node-tree text-2xl text-indigo-600 me-2"></i>
-                     <span class="self-center text-lg font-semibold whitespace-nowrap text-heading">Ensamblador de Diagramas</span>
+                     <span class="self-center text-lg font-semibold whitespace-nowrap text-heading">Editor de Diagramas</span>
                  </a>
              </div>
              <div class="flex items-center">

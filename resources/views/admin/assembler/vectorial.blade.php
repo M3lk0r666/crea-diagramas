@@ -937,6 +937,12 @@
         const PROJECT_VERSION = {{ (int) ($project->version ?? 0) }}; // concurrencia optimista
         const PROJECT_NAME = @json($project->name);
         const CLIENT_NAME = @json($project->client->name ?? '');
+        // Datos del cliente para el cajetín (W5). Línea compacta con lo que exista.
+        const CLIENT_CONTACT = @json(optional($project->client)->contact ?? '');
+        const CLIENT_PHONE = @json(optional($project->client)->phone ?? '');
+        const CLIENT_EMAIL = @json(optional($project->client)->email ?? '');
+        const CLIENT_ADDRESS = @json(optional($project->client)->address ?? '');
+        const CLIENT_LINE = [CLIENT_CONTACT, CLIENT_PHONE, CLIENT_EMAIL, CLIENT_ADDRESS].filter(Boolean).join('  ·  ');
         const SAVED_JSON = @json($project->canvas_json);
         const CSRF_TOKEN = document.querySelector('meta[name=csrf-token]').content;
         const UPDATE_URL = @json(route('admin.assembler.update', $project));
@@ -4879,7 +4885,7 @@
             ctx.fillText(titleBlock.title || '', (cx0 + cx1) / 2, y + titleH / 2, cx1 - cx0 - h * 0.2);
             ctx.fillStyle = '#1E3A8A';
             ctx.font = 'bold ' + Math.round(subH * 0.44) + 'px system-ui';
-            ctx.fillText(titleBlock.subtitle || '', (cx0 + cx1) / 2, subY + subH / 2, cx1 - cx0 - h * 0.2);
+            ctx.fillText(titleBlock.subtitle || CLIENT_LINE || '', (cx0 + cx1) / 2, subY + subH / 2, cx1 - cx0 - h * 0.2);
             // Tabla derecha: HOJA / VERSIÓN / FECHA
             ctx.beginPath();
             ctx.moveTo(cx1, y);
@@ -4980,7 +4986,7 @@
             doc.setTextColor(30, 58, 138);
             doc.setFont(undefined, 'bold');
             doc.setFontSize(9);
-            const subParts = [titleBlock.subtitle || (CLIENT_NAME || ''), layerLabel ? ('Capa: ' + layerLabel) : ''].filter(
+            const subParts = [titleBlock.subtitle || CLIENT_LINE || (CLIENT_NAME || ''), layerLabel ? ('Capa: ' + layerLabel) : ''].filter(
                 Boolean);
             doc.text(subParts.join('   ·   '), (cx0 + cx1) / 2, subY + subH / 2 + 3, {
                 align: 'center',

@@ -11,25 +11,26 @@
         ],
     ];
 
-    // Diagramas de red (visible si puede ver clientes o diagramas).
-    if ($can('clientes.ver') || $can('diagramas.ver')) {
+    // Gestión → Clientes
+    if ($can('clientes.ver')) {
+        $links[] = ['header' => 'Gestión'];
+        $links[] = [
+            'name' => 'Clientes',
+            'icon' => 'ri-building-2-line',
+            'href' => route('admin.clients.index'),
+            'active' => request()->routeIs('admin.clients.*'),
+        ];
+    }
+
+    // Diagramas de red → Diagramas
+    if ($can('diagramas.ver')) {
         $links[] = ['header' => 'Diagramas de red'];
-        if ($can('clientes.ver')) {
-            $links[] = [
-                'name' => 'Clientes',
-                'icon' => 'ri-building-2-line',
-                'href' => route('admin.clients.index'),
-                'active' => request()->routeIs('admin.clients.*'),
-            ];
-        }
-        if ($can('diagramas.ver')) {
-            $links[] = [
-                'name' => 'Diagramas',
-                'icon' => 'ri-node-tree',
-                'href' => route('admin.assembler.index'),
-                'active' => request()->routeIs('admin.assembler.*'),
-            ];
-        }
+        $links[] = [
+            'name' => 'Diagramas',
+            'icon' => 'ri-node-tree',
+            'href' => route('admin.assembler.index'),
+            'active' => request()->routeIs('admin.assembler.*'),
+        ];
     }
 
     // Administración (visible si puede gestionar usuarios o roles).
@@ -49,6 +50,12 @@
                 'icon' => 'ri-shield-keyhole-line',
                 'href' => route('admin.roles.index'),
                 'active' => request()->routeIs('admin.roles.*'),
+            ];
+            $links[] = [
+                'name' => 'Configuración',
+                'icon' => 'ri-settings-3-line',
+                'href' => route('admin.settings.index'),
+                'active' => request()->routeIs('admin.settings.*'),
             ];
         }
     }

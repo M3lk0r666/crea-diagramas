@@ -1,45 +1,30 @@
-<x-guest-layout>
-    <x-authentication-card>
-        <x-slot name="logo">
-            <x-authentication-card-logo />
-        </x-slot>
+<x-auth-split
+    heading="Verifica tu correo"
+    sub="Confirma tu dirección para continuar.">
 
-        <div class="mb-4 text-sm text-gray-600">
-            {{ __('Before continuing, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="mb-4 rounded-lg bg-blue-50 text-blue-800 text-sm px-4 py-3">
+        Te enviamos un enlace de verificación. Si no lo recibiste, con gusto te enviamos otro.
+    </div>
+
+    @if (session('status') == 'verification-link-sent')
+        <div class="mb-4 rounded-lg bg-green-50 text-green-700 text-sm px-4 py-3">
+            Se envió un nuevo enlace de verificación a tu correo.
         </div>
+    @endif
 
-        @if (session('status') == 'verification-link-sent')
-            <div class="mb-4 font-medium text-sm text-green-600">
-                {{ __('A new verification link has been sent to the email address you provided in your profile settings.') }}
-            </div>
-        @endif
+    <form method="POST" action="{{ route('verification.send') }}">
+        @csrf
+        <button type="submit"
+                class="w-full inline-flex justify-center items-center rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-semibold px-4 py-2.5 text-sm shadow-sm transition">
+            Reenviar correo de verificación
+        </button>
+    </form>
 
-        <div class="mt-4 flex items-center justify-between">
-            <form method="POST" action="{{ route('verification.send') }}">
-                @csrf
-
-                <div>
-                    <x-button type="submit">
-                        {{ __('Resend Verification Email') }}
-                    </x-button>
-                </div>
-            </form>
-
-            <div>
-                <a
-                    href="{{ route('profile.show') }}"
-                    class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                    {{ __('Edit Profile') }}</a>
-
-                <form method="POST" action="{{ route('logout') }}" class="inline">
-                    @csrf
-
-                    <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ms-2">
-                        {{ __('Log Out') }}
-                    </button>
-                </form>
-            </div>
-        </div>
-    </x-authentication-card>
-</x-guest-layout>
+    <div class="mt-4 flex items-center justify-between text-sm">
+        <a href="{{ route('profile.show') }}" class="text-blue-700 hover:text-blue-900">Editar perfil</a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="text-slate-500 hover:text-slate-800">Cerrar sesión</button>
+        </form>
+    </div>
+</x-auth-split>

@@ -13,7 +13,7 @@ class Client extends Model
     /** @use HasFactory<ClientFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'logo_path'];
+    protected $fillable = ['name', 'description', 'logo_path', 'contact', 'phone', 'email', 'address'];
 
     /**
      * URL pública del logo (o null si no tiene).

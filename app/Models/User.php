@@ -27,6 +27,17 @@ class User extends Authenticatable
     use TwoFactorAuthenticatable;
 
     /**
+     * Envía el correo de restablecimiento de contraseña con la plantilla ejecutiva
+     * del portal (en vez de la notificación por defecto de Laravel). W4.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $url = route('password.reset', ['token' => $token, 'email' => $this->getEmailForPasswordReset()]);
+        \Illuminate\Support\Facades\Mail::to($this->getEmailForPasswordReset())
+            ->send(new \App\Mail\ResetPasswordMail($url));
+    }
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
